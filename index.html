@@ -1,0 +1,263 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#E23E57">
+<meta name="description" content="Wedding Seating Chart App by JoyfulLaneCo: drag-and-drop seating, guest list, RSVP, meal counts, printable charts and place cards.">
+<title>Wedding Seating Chart App · JoyfulLaneCo</title>
+<link rel="icon" href="favicon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="icon-192.png">
+<link rel="manifest" href="manifest.json">
+<style>
+:root{
+  --coral:#FF6F61; --coral-deep:#E8543F; --rasp:#D6336C; --rasp-deep:#A61E4D; --berry:#8E1B4A;
+  --blush:#FFF1EE; --blush2:#FFE3DD; --rose:#FFD2C9; --ink:#2B1B22; --muted:#7A626B; --line:#F1D9D4;
+  --white:#fff; --ok:#2E8B57; --warn:#C77700; --shadow:0 10px 30px rgba(166,30,77,.12);
+  --topbar:64px;
+}
+*{box-sizing:border-box}
+html,body{margin:0;height:100%}
+body{font-family:'Segoe UI',Roboto,'Helvetica Neue',Arial,sans-serif;color:var(--ink);background:var(--blush);-webkit-tap-highlight-color:transparent}
+button,input,select,textarea{font:inherit;color:inherit}
+button{cursor:pointer}
+h1,h2,h3{margin:0;font-family:Georgia,'Times New Roman',serif;font-weight:600}
+.hidden{display:none!important}
+
+/* Top bar */
+.topbar{height:var(--topbar);display:flex;align-items:center;gap:14px;padding:0 18px;background:linear-gradient(90deg,var(--rasp-deep),var(--rasp) 45%,var(--coral));color:#fff;position:sticky;top:0;z-index:40;box-shadow:0 4px 18px rgba(142,27,74,.25)}
+.brand{display:flex;align-items:center;gap:10px;min-width:0}
+.brand .logo{width:38px;height:38px;border-radius:12px;background:#fff;display:grid;place-items:center;color:var(--rasp);font-size:20px;flex:none}
+.brand .couple{font-family:Georgia,serif;font-size:20px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:320px}
+.brand .date{font-size:12px;opacity:.9;letter-spacing:.06em}
+.tabs{display:flex;gap:4px;margin-left:auto;background:rgba(255,255,255,.16);padding:4px;border-radius:14px}
+.tab{border:0;background:transparent;color:#fff;padding:8px 14px;border-radius:10px;font-weight:600;font-size:14px}
+.tab.active{background:#fff;color:var(--rasp-deep)}
+.iconbtn{border:0;background:rgba(255,255,255,.18);color:#fff;width:38px;height:38px;border-radius:11px;font-size:18px;display:grid;place-items:center}
+.iconbtn:disabled{opacity:.4;cursor:default}
+.savedot{font-size:12px;opacity:.9;white-space:nowrap}
+
+/* Layout */
+main{height:calc(100vh - var(--topbar));height:calc(100dvh - var(--topbar))}
+.view{height:100%;overflow:auto}
+.wrap{max-width:1280px;margin:0 auto;padding:22px 20px 90px}
+.card{background:#fff;border:1px solid var(--line);border-radius:18px;padding:18px;box-shadow:var(--shadow)}
+.card h2{font-size:22px;margin-bottom:12px}
+.grid{display:grid;gap:16px}
+.g4{grid-template-columns:repeat(4,1fr)}
+.g3{grid-template-columns:repeat(3,1fr)}
+.g2{grid-template-columns:repeat(2,1fr)}
+.stat{background:#fff;border:1px solid var(--line);border-radius:18px;padding:16px 18px;box-shadow:var(--shadow);position:relative;overflow:hidden}
+.stat:before{content:"";position:absolute;left:0;top:0;bottom:0;width:6px;background:linear-gradient(var(--coral),var(--rasp))}
+.stat .n{font-family:Georgia,serif;font-size:36px;color:var(--rasp-deep);line-height:1}
+.stat .l{font-size:13px;color:var(--muted);margin-top:6px;font-weight:600;letter-spacing:.03em}
+.hero-card{background:linear-gradient(120deg,#fff 0%,var(--blush) 60%,var(--blush2) 100%);border:1px solid var(--line);border-radius:22px;padding:24px 26px;display:flex;justify-content:space-between;gap:20px;align-items:center;box-shadow:var(--shadow);margin-bottom:18px}
+.hero-card h1{font-size:34px}
+.hero-card .sub{color:var(--muted);margin-top:6px}
+.progress{height:12px;background:var(--blush2);border-radius:99px;overflow:hidden;margin-top:8px}
+.progress>i{display:block;height:100%;background:linear-gradient(90deg,var(--coral),var(--rasp));border-radius:99px}
+
+.btn{border:1px solid var(--line);background:#fff;border-radius:12px;padding:9px 14px;font-weight:600;font-size:14px;display:inline-flex;align-items:center;gap:6px}
+.btn:hover{border-color:var(--coral)}
+.btn.primary{background:linear-gradient(90deg,var(--rasp),var(--coral));color:#fff;border-color:transparent;box-shadow:0 6px 16px rgba(214,51,108,.28)}
+.btn.soft{background:var(--blush);border-color:var(--rose);color:var(--rasp-deep)}
+.btn.danger{color:#B0003A;border-color:#F3C2CF}
+.btn.sm{padding:6px 10px;font-size:13px;border-radius:10px}
+.btn:disabled{opacity:.45;cursor:default}
+.toolbar{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-bottom:14px}
+input[type=text],input[type=search],input[type=email],input[type=tel],input[type=date],select,textarea{border:1px solid var(--line);border-radius:10px;padding:8px 10px;background:#fff;min-width:0}
+input:focus,select:focus,textarea:focus{outline:2px solid var(--rose);border-color:var(--coral)}
+label.f{display:flex;flex-direction:column;gap:4px;font-size:12px;font-weight:700;color:var(--muted);letter-spacing:.04em;text-transform:uppercase}
+.row{display:flex;gap:10px;flex-wrap:wrap;align-items:flex-end}
+
+table.list{width:100%;border-collapse:separate;border-spacing:0;font-size:14px}
+table.list th{position:sticky;top:0;background:var(--rasp-deep);color:#fff;text-align:left;padding:10px;font-size:12px;letter-spacing:.06em;text-transform:uppercase;z-index:1}
+table.list th:first-child{border-radius:12px 0 0 0}table.list th:last-child{border-radius:0 12px 0 0}
+table.list td{padding:9px 10px;border-bottom:1px solid var(--line);vertical-align:middle;background:#fff}
+table.list tr.party td{background:#FFF8F6}
+.pill{display:inline-block;padding:3px 9px;border-radius:99px;font-size:12px;font-weight:700}
+.pill.attending{background:#E3F5EA;color:#1F7A45}
+.pill.declined{background:#FBE3EA;color:#A61E4D}
+.pill.pending{background:#FFF1D6;color:#9A6400}
+.pill.grp{background:var(--blush2);color:var(--rasp-deep)}
+.chip{display:inline-flex;align-items:center;gap:6px;border:1px solid var(--line);border-radius:99px;padding:4px 10px;font-size:13px;background:#fff}
+.dot{width:10px;height:10px;border-radius:50%;display:inline-block;flex:none}
+
+/* Seating view */
+.seat-layout{display:grid;grid-template-columns:300px 1fr;height:100%}
+.side{background:#fff;border-right:1px solid var(--line);display:flex;flex-direction:column;min-height:0}
+.side .sh{padding:14px 14px 8px}
+.side h2{font-size:20px}
+.side .filters{display:flex;gap:6px;padding:0 14px 8px;flex-wrap:wrap}
+.glist{overflow:auto;padding:0 10px 14px;flex:1}
+.gitem{display:flex;align-items:center;gap:8px;padding:8px 10px;border:1px solid var(--line);border-radius:12px;margin:6px 2px;background:#fff;touch-action:none;user-select:none;cursor:grab;font-size:14px}
+.gitem.sel{border-color:var(--rasp);box-shadow:0 0 0 3px var(--rose);background:var(--blush)}
+.gitem .nm{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.gitem .tb{font-size:11px;color:var(--muted);font-weight:700}
+.gitem.seated{opacity:.62}
+.canvas-area{display:flex;flex-direction:column;min-width:0;min-height:0}
+.tools{display:flex;gap:8px;align-items:center;padding:10px 12px;background:#fff;border-bottom:1px solid var(--line);overflow-x:auto;white-space:nowrap}
+.tools .sep{width:1px;height:26px;background:var(--line);flex:none}
+.stage-wrap{flex:1;position:relative;overflow:hidden;background:
+  radial-gradient(circle, #F6D5CF 1.2px, transparent 1.4px) 0 0/26px 26px, #FFF8F6;touch-action:none}
+#stage{position:absolute;left:0;top:0;transform-origin:0 0;width:1600px;height:1100px}
+.obj{position:absolute;touch-action:none;user-select:none}
+.tbl{position:absolute;display:grid;place-items:center;background:#fff;border:2.5px solid var(--coral);box-shadow:0 6px 16px rgba(166,30,77,.14);text-align:center}
+.tbl.round,.tbl.oval{border-radius:50%}
+.tbl.rect,.tbl.head{border-radius:14px}
+.tbl.square{border-radius:16px}
+.tbl.head{background:linear-gradient(180deg,#fff,var(--blush2));border-color:var(--rasp)}
+.tbl.sweetheart{border-radius:50%;background:linear-gradient(180deg,#fff,var(--blush2));border-color:var(--rasp)}
+.tbl .tname{font-family:Georgia,serif;font-weight:700;font-size:15px;color:var(--rasp-deep);line-height:1.1;padding:0 6px}
+.tbl .tcount{font-size:11px;color:var(--muted);font-weight:700}
+.tbl.selected,.elem.selected{outline:3px solid var(--rasp);outline-offset:4px}
+.tbl.over,.seat.over{outline:4px solid var(--coral);outline-offset:3px}
+.seat{position:absolute;width:46px;height:46px;border-radius:50%;background:#fff;border:2px solid var(--rose);display:grid;place-items:center;font-size:10px;font-weight:700;text-align:center;line-height:1.05;padding:2px;overflow:hidden;touch-action:none;user-select:none;box-shadow:0 3px 8px rgba(166,30,77,.12)}
+.seat.filled{color:#fff;border-color:#fff}
+.seat.empty{color:#C9A7B0}
+.seat.conflict{box-shadow:0 0 0 3px #FFB300,0 3px 8px rgba(166,30,77,.12)}
+.seat.droptarget{outline:3px dashed var(--rasp)}
+.elem{position:absolute;display:grid;place-items:center;border:2px dashed var(--rasp);background:rgba(255,111,97,.10);border-radius:14px;color:var(--rasp-deep);font-weight:700;font-size:14px;text-align:center;touch-action:none;user-select:none}
+.elem.round{border-radius:50%}
+.elem.dance{background:repeating-linear-gradient(45deg,rgba(255,111,97,.13) 0 10px,rgba(214,51,108,.10) 10px 20px)}
+.handle{position:absolute;width:26px;height:26px;border-radius:50%;background:var(--rasp);color:#fff;display:grid;place-items:center;font-size:14px;box-shadow:0 3px 8px rgba(0,0,0,.2);touch-action:none;z-index:5}
+.zoomctl{position:absolute;right:12px;bottom:12px;display:flex;flex-direction:column;gap:6px;z-index:6}
+.zoomctl button{width:40px;height:40px;border-radius:12px;border:1px solid var(--line);background:#fff;font-size:18px;font-weight:700;color:var(--rasp-deep);box-shadow:var(--shadow)}
+.selbar{position:absolute;left:12px;bottom:12px;display:flex;gap:6px;flex-wrap:wrap;background:#fff;border:1px solid var(--line);border-radius:14px;padding:8px;box-shadow:var(--shadow);z-index:6;max-width:calc(100% - 80px)}
+.legend{position:absolute;left:12px;top:12px;background:rgba(255,255,255,.92);border:1px solid var(--line);border-radius:12px;padding:6px 10px;font-size:12px;display:flex;gap:10px;flex-wrap:wrap;z-index:6}
+.mobile-guest-toggle{display:none}
+
+/* Modal */
+.modal-bg{position:fixed;inset:0;background:rgba(43,27,34,.45);z-index:80;display:grid;place-items:center;padding:16px}
+.modal{background:#fff;border-radius:20px;max-width:760px;width:100%;max-height:92vh;overflow:auto;padding:22px;box-shadow:0 30px 80px rgba(0,0,0,.3)}
+.modal h2{font-size:24px;margin-bottom:12px}
+.modal .foot{display:flex;justify-content:flex-end;gap:8px;margin-top:16px;flex-wrap:wrap}
+.person-row{display:grid;grid-template-columns:1.4fr 1fr 1fr 1.2fr auto auto;gap:6px;align-items:center;margin-bottom:6px}
+.toast{position:fixed;left:50%;top:calc(var(--topbar, 64px) + 14px);bottom:auto;transform:translateX(-50%);background:var(--ink);color:#fff;padding:11px 18px;border-radius:12px;z-index:120;font-weight:600;box-shadow:0 10px 30px rgba(0,0,0,.25)}
+.bars{display:flex;flex-direction:column;gap:8px}
+.bar{display:grid;grid-template-columns:130px 1fr 48px;gap:10px;align-items:center;font-size:14px}
+.bar .track{height:14px;background:var(--blush2);border-radius:99px;overflow:hidden}
+.bar .track i{display:block;height:100%;border-radius:99px}
+
+/* Print area (hidden on screen) */
+#printArea{display:none}
+@media print{
+  body{background:#fff}
+  .topbar,main,.modal-bg,.toast,.bottomnav{display:none!important}
+  #printArea{display:block}
+  .pp{page-break-after:always;break-after:always;position:relative;overflow:hidden}
+  .pp:last-child{page-break-after:auto;break-after:auto}
+}
+@page{size:letter landscape;margin:0}
+
+/* Mobile */
+.bottomnav{display:none}
+@media (max-width:900px){
+  :root{--topbar:58px}
+  .topbar{padding:0 10px;gap:8px}
+  .brand .couple{font-size:16px;max-width:150px}
+  .brand .date{display:none}
+  .tabs{display:none}
+  .savedot{display:none}
+  main{height:calc(100dvh - var(--topbar) - 62px)}
+  .bottomnav{display:flex;position:fixed;left:0;right:0;bottom:0;height:62px;background:#fff;border-top:1px solid var(--line);z-index:50;padding-bottom:env(safe-area-inset-bottom)}
+  .bottomnav button{flex:1;border:0;background:transparent;font-size:11px;font-weight:700;color:var(--muted);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px}
+  .bottomnav button span{font-size:19px}
+  .bottomnav button.active{color:var(--rasp)}
+  .wrap{padding:14px 12px 30px}
+  .g4{grid-template-columns:repeat(2,1fr)}
+  .g3,.g2{grid-template-columns:1fr}
+  .hero-card{flex-direction:column;align-items:flex-start;padding:18px}
+  .hero-card h1{font-size:26px}
+  .seat-layout{grid-template-columns:1fr;grid-template-rows:1fr}
+  .side{position:absolute;left:0;right:0;bottom:0;height:62%;z-index:20;border-radius:20px 20px 0 0;box-shadow:0 -10px 30px rgba(142,27,74,.2);transform:translateY(105%);transition:transform .25s ease;border-right:0}
+  .side.open{transform:translateY(0)}
+  .seat-layout{position:relative}
+  .mobile-guest-toggle{display:inline-flex}
+  .person-row{grid-template-columns:1fr 1fr;gap:6px}
+  table.list{font-size:13px}
+  #view-guests table.list{min-width:680px}
+  #view-guests .card{overflow-x:auto;-webkit-overflow-scrolling:touch}
+  .hide-m{display:none!important}
+}
+</style>
+</head>
+<body>
+<header class="topbar">
+  <div class="brand">
+    <div class="logo">♥</div>
+    <div>
+      <div class="couple" id="hdrCouple">Olivia &amp; Noah</div>
+      <div class="date" id="hdrDate">Wedding Seating Chart</div>
+    </div>
+  </div>
+  <nav class="tabs" id="tabs">
+    <button class="tab active" data-view="dashboard">Dashboard</button>
+    <button class="tab" data-view="guests">Guest List</button>
+    <button class="tab" data-view="seating">Seating Chart</button>
+    <button class="tab" data-view="rules">Rules</button>
+    <button class="tab" data-view="print">Print &amp; Cards</button>
+    <button class="tab" data-view="settings">Settings</button>
+  </nav>
+  <button class="iconbtn" id="btnUndo" title="Undo (Ctrl+Z)" aria-label="Undo">↶</button>
+  <button class="iconbtn" id="btnRedo" title="Redo (Ctrl+Y)" aria-label="Redo">↷</button>
+  <span class="savedot" id="saveState">Saved</span>
+</header>
+
+<main>
+  <section class="view" id="view-dashboard"></section>
+  <section class="view hidden" id="view-guests"></section>
+  <section class="view hidden" id="view-seating">
+    <div class="seat-layout">
+      <aside class="side" id="side">
+        <div class="sh">
+          <div style="display:flex;justify-content:space-between;align-items:center">
+            <h2>Guests</h2>
+            <button class="btn sm mobile-guest-toggle" id="closeSide">Close ✕</button>
+          </div>
+          <div class="sub" id="sideCount" style="font-size:12px;color:var(--muted);margin-top:4px"></div>
+          <input type="search" id="sideSearch" placeholder="Search guests…" style="width:100%;margin-top:8px">
+        </div>
+        <div class="filters">
+          <button class="btn sm soft" data-sidefilter="unseated">To seat</button>
+          <button class="btn sm" data-sidefilter="all">All</button>
+          <button class="btn sm" data-sidefilter="seated">Seated</button>
+        </div>
+        <div style="padding:0 14px 6px;font-size:12px;color:var(--muted)">Drag a name onto a seat, or tap a name then tap a seat.</div>
+        <div class="glist" id="sideList"></div>
+      </aside>
+      <div class="canvas-area">
+        <div class="tools" id="seatTools"></div>
+        <div class="stage-wrap" id="stageWrap">
+          <div id="stage"></div>
+          <div class="legend" id="legend"></div>
+          <div class="selbar hidden" id="selbar"></div>
+          <div class="zoomctl">
+            <button id="zoomIn" aria-label="Zoom in">+</button>
+            <button id="zoomOut" aria-label="Zoom out">−</button>
+            <button id="zoomFit" aria-label="Fit" style="font-size:13px">Fit</button>
+          </div>
+          <button class="btn primary mobile-guest-toggle" id="openSide" style="position:absolute;right:12px;top:12px;z-index:7">☰ Guests</button>
+        </div>
+      </div>
+    </div>
+  </section>
+  <section class="view hidden" id="view-rules"></section>
+  <section class="view hidden" id="view-print"></section>
+  <section class="view hidden" id="view-settings"></section>
+</main>
+
+<nav class="bottomnav" id="bottomnav">
+  <button data-view="dashboard"><span>⌂</span>Home</button>
+  <button data-view="guests"><span>☷</span>Guests</button>
+  <button data-view="seating"><span>◎</span>Seating</button>
+  <button data-view="rules"><span>⇄</span>Rules</button>
+  <button data-view="print"><span>⎙</span>Print</button>
+  <button data-view="settings"><span>⚙</span>Settings</button>
+</nav>
+
+<div id="modalRoot"></div>
+<div id="printArea"></div>
+<script src="app.js"></script>
+</body>
+</html>
