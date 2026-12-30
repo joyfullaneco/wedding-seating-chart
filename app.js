@@ -1,7 +1,7 @@
 
 (function(){
 'use strict';
-const KEY = 'jlc_wedding_seating_v1';
+const KEY = (typeof window !== 'undefined' && window.JLC_STORAGE_KEY) || 'jlc_wedding_seating_v1';
 const STAGE_W = 1600, STAGE_H = 1100;
 const GROUP_COLORS = ['#D6336C','#FF6F61','#A61E4D','#E8896B','#C2185B','#B5651D','#8E1B4A','#E05A7A','#9C4A2F','#D98C5F'];
 const RSVP = ['attending','pending','declined'];
@@ -139,7 +139,7 @@ function mkElem(type, x, y){
 }
 
 /* ---------------- State, persistence, undo ---------------- */
-let S = load() || sampleState();
+let S = load() || ((typeof window !== 'undefined' && window.JLC_START_BLANK) ? blankState() : sampleState());
 let undoStack = [], redoStack = [];
 let view = 'dashboard';
 
